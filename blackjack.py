@@ -96,23 +96,42 @@ def run_game():
         print('\t   score: |?|')
             
             
-    # Artificial Intelligence Dealer
+    # Artificial intelligence of the dealer
     def give_card_dealer():
+        
         if int(calc_score(dealer)) < 12:
             all_cards["|A|♣"] = 10
             all_cards["|A|♦"] = 10
             all_cards["|A|♥"] = 10
             all_cards["|A|♠"] = 10
-        for card in all_cards:
-            cards.append(card)
-        card_hit_dealer = random.choice(cards)
-        card_hit_dealer_rev = all_cards.get(card_hit_dealer)
-    give_card_dealer()
-           
+            for card in all_cards:
+                cards.append(card)
+            card_hit_dealer = random.choice(cards)
+            card_hit_dealer_var = all_cards.get(card_hit_dealer)
+            dealer.append(card_hit_dealer_var)
+            
+        elif int(calc_score(dealer)) < 17:
+            probability = [0, 1, 2]
+            percent33 = random.choice(probability)
+            all_cards["|A|♣"] = 1
+            all_cards["|A|♦"] = 1
+            all_cards["|A|♥"] = 1
+            all_cards["|A|♠"] = 1
+            for card in all_cards:
+                cards.append(card)
+            if percent33 == 1:
+                card_hit_dealer = random.choice(cards)
+                card_hit_dealer_var = all_cards.get(card_hit_dealer)
+                dealer.append(card_hit_dealer_var)
+                
            
     # Request for issuing an additional card
     def give_card():
         hit = input('\n\t\tHit? (y/n)\n')
+        if int(calc_score(dealer)) > 21:
+            print('\t--->YOU WIN<---')
+            reset_game()
+            
         if hit == 'y':
             if int(calc_score(player)) >= 12:
                 all_cards["|A|♣"] = 1
@@ -137,7 +156,7 @@ def run_game():
                 print('\t--->YOU WIN!<---')
                 reset_game()
             elif int(calc_score(player)) < int(calc_score(dealer)):
-                print('\t   Dealer score: ' + str(calc_score(dealer)) + '\n\t--->YOU LOSE<---'')
+                print('\t   Dealer score: ' + str(calc_score(dealer)) + '\n\t--->YOU LOSE<---')
                 reset_game()
             elif int(calc_score(player)) == int(calc_score(dealer)):
                 print('\t--->DRAW<---')
@@ -146,6 +165,7 @@ def run_game():
 
     start_player()
     start_dealer()
+    give_card_dealer()
     give_card()
 
 
