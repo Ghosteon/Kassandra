@@ -24,16 +24,22 @@ class Slots(commands.Cog):
         for symbol in self.symbols_dict:
             self.symbols.append(symbol)
 
+        self.DETECT_DUPLICATE = False
+
         self.SPIN = '\U0001F1F8'
         self.COOKIE = ' \U0001F36A'
 
-    @commands.command(pass_context=True)
+    @commands.command(pass_context=True, aliases=['s', 'slot'])
     async def slots(self, ctx, arg='help'):
+        if self.DETECT_DUPLICATE:
+            return
+        else:
+            self.DETECT_DUPLICATE = True
+
         if arg == 'help':
             return await ctx.channel.send('help slots testing')
         else:
             self.bet_value = int(arg)
-        self.balance_value = str(0) # get balance
 
         self.lines = self.generate_line() + self.generate_line() + self.generate_line()
         self.embed = self.update_ui(ctx, True)
@@ -42,12 +48,13 @@ class Slots(commands.Cog):
         await self.msg.edit(embed=self.embed)
 
         def check_reaction(reaction, user):
-            return user == ctx.author and str(reaction.emoji) == self.SPIN
+            return str(reaction.message) == str(self.msg) and user == ctx.author and str(reaction.emoji) == self.SPIN
 
         while True:
             try:
                 reaction = await self.bot.wait_for('reaction_add', check=check_reaction, timeout=90.0)
             except asyncio.TimeoutError:
+                self.DETECT_DUPLICATE = False
                 return 
 
             if reaction:
@@ -63,7 +70,6 @@ class Slots(commands.Cog):
                 await self.msg.remove_reaction(self.SPIN, ctx.author)
 
     def update_ui(self, ctx_m, opening=False, ending=False):
-        space = '\n** ** '
         embed = discord.Embed(title=self.show_reels(),
                               color=ctx_m.author.color)
         embed.set_author(name='Slots',
@@ -72,7 +78,7 @@ class Slots(commands.Cog):
                         value=self.bet_value,
                         inline=True)
         embed.add_field(name='**BALANCE**',
-                        value=self.balance_value,
+                        value='soon',
                         inline=True)
         if opening:
             embed.set_footer(text='Press S\nto spin',
